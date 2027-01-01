@@ -1,0 +1,22 @@
+{
+  "$schema": "../ps5-react/app.schema.json",
+  "titleId": "PPSA99602",
+  "contentId": "UP9000-PPSA99602_00-GOTHSTORE0000002",
+  "name": "Goth Store",
+  "version": "02.000.000",
+  "timeoutSeconds": 0,
+  "render": {
+    "width": 1920,
+    "height": 1080
+  },
+  "surface": {
+    "width": 1920,
+    "height": 1080
+  },
+  "refreshRate": 60,
+  "filesystemAccess": "console",
+  "networking": true,
+  "userAgent": "GothStore/2.0.0 (PS5-React; Homebrew)",
+  "resources": ["data"],
+  "textFonts": ["symbols"]
+}

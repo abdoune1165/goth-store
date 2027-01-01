@@ -1,0 +1,16 @@
+{
+  "name": "directbrew",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "description": "Goth Store (PPSA99602): open-source PS5 homebrew download & package manager with resilient transfers, single-storage install routing, and a controller-first link browser.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --import ./tests/stub-loader.mjs --test tests/*.test.mjs",
+    "preview": "npm --prefix ../ps5-react run preview -- --app-dir ../directbrew",
+    "build:ps5": "python3 ../ps5-react/tools/build_ps5.py --app-dir . --llvm /usr/lib/llvm-18/bin"
+  }
+}
