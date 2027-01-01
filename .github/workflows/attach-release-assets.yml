@@ -1,0 +1,61 @@
+name: Attach Release Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach assets to
+        required: true
+        default: v2.0.0
+      staging_branch:
+        description: Temporary branch holding staged release files
+        required: true
+        default: release-assets-tmp
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staged release files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.staging_branch }}
+          path: stage
+
+      - name: Decompress images and verify SHA-256 checksums
+        working-directory: stage
+        run: |
+          set -e
+          for f in *.gz; do
+            [ -f "$f" ] || continue
+            gunzip -f "$f"
+          done
+          sha256sum -c SHA256SUMS_v200
+          ls -lh
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        working-directory: stage
+        run: |
+          set -e
+          gh release upload "$TAG" \
+            GothStore_2.0.0_PPSA99602_FW1442.exfat \
+            GothStore_2.0.0_PPSA99602_FW1442.ffpkg \
+            GothStore_2.0.0_PPSA99602_FW1442.ffpfsc \
+            GothStore_2.0.0_PPSA99602_FW1442.zip \
+            GothStore_2.0.0_PPSA99602_FW1442.receipt.json \
+            SHA256SUMS_v200 \
+            --clobber
+          gh release view "$TAG" --json tagName,assets --jq '{tagName, assets: [.assets[] | {name, size}]}'
+
+      - name: Delete temporary staging branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.inputs.staging_branch }}
+        run: |
+          git push origin --delete "$BRANCH" || true
